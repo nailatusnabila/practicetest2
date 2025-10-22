@@ -1141,13 +1141,12 @@ To complete the journey, Lombok also offers a rich cultural experience. Visitors
         
         // Fungsi helper untuk membersihkan string dari tag HTML dan citation
         function cleanString(html) {
-             if (typeof html !== 'string') return html;
-             // Hapus citation --> YANG BENAR INI
-             let clean = html.replace(/ \/g, ''); 
-             // Hapus HTML
-             let doc = new DOMParser().parseFromString(clean, 'text/html');
-             return (doc.body.textContent || "").trim();
-        }
+  if (typeof html !== 'string') return html;
+  // Hapus tag HTML
+  let doc = new DOMParser().parseFromString(html, 'text/html');
+  return (doc.body.textContent || "").trim();
+}
+
         
         // Fungsi helper untuk membersihkan array
         function cleanArray(arr) {
