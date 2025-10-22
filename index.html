@@ -1259,7 +1259,7 @@ To complete the journey, Lombok also offers a rich cultural experience. Visitors
             return `<ul>${answer.map(a => `<li>${stripHtml(a)}</li>`).join('')}</ul>`;
         } else if (type === 'matching_table') {
             return `<ul style="list-style-type: none; padding-left: 0;">${Object.keys(answer).map(key => {
-                let cleanKey = stripHtml(key).replace(/^(A|B|C|D)\.\s*/, '').trim();
+                let cleanKey = stripHtml(key).replace(/^(A|B|C|D)\.\s*/, '').trim(); // Regex diperbaiki untuk A, B, C, D
                 return `<li><b>${cleanKey}</b> &rarr; ${stripHtml(answer[key])}</li>`
             }).join('')}</ul>`;
         }
