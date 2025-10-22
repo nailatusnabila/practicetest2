@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English TKA Interactive Quiz 1</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        /* --- CSS Variables --- */
+        :root {
+            --bg-color: #f0f2f5;
+            --main-yellow: #f7c858;
+            --dark-blue: #29477a;
+            --soft-blue: #eaf4ff;
+            --light-gray: #e0e0e0;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            --highlight-red: #e74c3c;
+            --highlight-green: #2ecc71;
+            --highlight-yellow: #f1c40f;
+            --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- Basic Reset & Body Styling --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        h1, h2, h3, h4, .title-bar, .btn, #timer {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* --- Main Wrapper & Card Structure --- */
+        .wrapper {
+            width: 100%;
+            max-width: 95%;
+            margin-bottom: 5rem;
+        }
+
+        .card {
+            background-color: var(--main-yellow);
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- Tombol Exit (Floating) --- */
+        .exit-btn {
+            position: fixed; /* Diubah jadi fixed */
+            top: 25px;
+            right: 25px;
+            width: 45px;
+            height: 45px;
+            background-color: var(--highlight-red);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.3rem;
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: 1000; /* Pastikan di atas segalanya */
+        }
+        .exit-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .title-bar {
+            background-color: var(--dark-blue);
+            color: var(--text-light);
+            font-weight: 700;
+            font-size: 1.5rem;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .content-box {
+            background-color: var(--text-light);
+            border: 1px solid var(--light-gray);
+            border-radius: 15px;
+            padding: 25px;
+            line-height: 1.7;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* --- Start Screen --- */
+        #start-screen {
+            text-align: center;
+        }
+        #start-screen h1 {
+            color: var(--dark-blue);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        #start-screen p {
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        /* --- Quiz Header (Inside Content Box) --- */
+        .quiz-header, .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .quiz-header h2, .review-header h2 {
+            color: var(--dark-blue);
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        /* --- Timer & Progress Bar --- */
+        #timer-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #timer {
+            background-color: var(--soft-blue);
+            color: var(--dark-blue);
+            padding: 5px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: var(--light-gray);
+            border-radius: 10px;
+            margin-top: 15px;
+            order: 3;
+        }
+        #progress-bar {
+            height: 100%;
+            width: 100%;
+            background-color: var(--highlight-green);
+            border-radius: 10px;
+            transition: width 1s linear, background-color 0.5s ease;
+        }
+
+        /* --- Main Content Area (Text & Questions) --- */
+        .content-wrapper {
+            display: flex;
+            gap: 30px;
+            width: 100%;
+            border-top: 2px solid var(--light-gray);
+            padding-top: 25px;
+        }
+
+        #passage-container, #review-passage-container {
+            flex: 1;
+            background-color: var(--soft-blue);
+            padding: 20px;
+            border-radius: 15px;
+            overflow-y: auto;
+            max-height: 60vh;
+            line-height: 1.7;
+        }
+        #passage-container img, #review-passage-container img {
+            max-width: 100%;
+            border-radius: 10px;
+        }
+
+        #question-container, #review-details-container {
+            flex: 1;
+        }
+        
+        #question-text {
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        #options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        /* --- Options Styling --- */
+        .option {
+            display: flex;
+            align-items: center;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--light-gray);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option:hover {
+            border-color: var(--dark-blue);
+            background-color: var(--soft-blue);
+        }
+        .option input {
+            margin-right: 15px;
+        }
+        .option input[type="checkbox"] {
+            width: 1.3em;
+            height: 1.3em;
+            cursor: pointer;
+        }
+        .option input[type="radio"] {
+            width: 1.1em;
+            height: 1.1em;
+            cursor: pointer;
+        }
+
+        /* --- Matching Table Styling --- */
+        .matching-table-container {
+             overflow-x: auto;
+        }
+        .matching-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .matching-table th, .matching-table td {
+            padding: 12px 15px;
+            border: 1px solid var(--light-gray);
+        }
+        .matching-table th {
+            background-color: var(--dark-blue);
+            color: var(--text-light);
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+        .matching-table td:not(:first-child) {
+            text-align: center;
+        }
+        .matching-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .matching-table input[type="radio"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background-color: #fff;
+            margin: 0;
+            font: inherit;
+            color: currentColor;
+            width: 1.5em;
+            height: 1.5em;
+            border: 0.15em solid var(--dark-blue);
+            border-radius: 50%;
+            transform: translateY(-0.075em);
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+        }
+        .matching-table input[type="radio"]::before {
+            content: "";
+            width: 0.85em;
+            height: 0.85em;
+            border-radius: 50%;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em var(--dark-blue);
+        }
+        .matching-table input[type="radio"]:checked::before {
+            transform: scale(1);
+        }
+
+
+        /* --- Navigation & Tombol --- */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid var(--light-gray);
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            background-color: var(--dark-blue);
+            color: var(--text-light);
+        }
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .btn:disabled {
+            background-color: var(--light-gray);
+            color: #888;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        #start-btn, #review-quiz-btn {
+            background-color: var(--highlight-green);
+            color: white;
+            font-size: 1.1rem;
+        }
+        
+        /* --- Results Screen --- */
+        #results-screen {
+            text-align: center;
+        }
+        #score {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-blue);
+            margin-bottom: 10px;
+        }
+        #score-text {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+        
+        /* --- Review Section Styling --- */
+        .review-item {
+            background-color: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid var(--light-gray);
+        }
+        .review-item.correct {
+            border-left: 7px solid var(--highlight-green);
+        }
+        .review-item.incorrect {
+            border-left: 7px solid var(--highlight-red);
+        }
+        .review-item h4 {
+            font-weight: 600;
+            color: var(--dark-blue);
+            margin-bottom: 15px;
+        }
+        .review-answer {
+            margin-bottom: 10px;
+        }
+        .review-answer span {
+            font-weight: 600;
+        }
+        .review-answer ul {
+            padding-left: 20px;
+            margin-top: 5px;
+        }
+        .review-answer ul li {
+            margin-bottom: 5px;
+        }
+        
+        .review-explanation {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--light-gray);
+            background-color: var(--soft-blue);
+            padding: 15px;
+            border-radius: 10px;
+            line-height: 1.7;
+        }
+
+        /* --- Footer --- */
+        footer {
+            margin-top: 20px;
+            color: #555;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* --- Responsive Design --- */
+        @media (min-width: 1024px) {
+            .wrapper {
+                max-width: 65%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            .wrapper {
+                max-width: 100%;
+            }
+            .card {
+                padding: 15px;
+            }
+            .exit-btn {
+                top: 15px;
+                right: 15px;
+                width: 40px;
+                height: 40px;
+            }
+            .content-box {
+                padding: 15px;
+            }
+            .title-bar {
+                font-size: 1.2rem;
+            }
+            .content-wrapper {
+                flex-direction: column;
+            }
+            #passage-container, #review-passage-container {
+                max-height: 40vh;
+            }
+            .quiz-header, .review-header {
+                gap: 10px;
+            }
+            .quiz-header h2, .review-header h2 {
+                order: 1;
+            }
+            #timer-container {
+                order: 2;
+            }
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            #question-text {
+                font-size: 1rem;
+            }
+            #score {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <a href="#" class="exit-btn">
+        <i class="fa-solid fa-xmark"></i>
+    </a>
+
+    <div class="wrapper">
+        <div class="card">
+            <div class="title-bar">TKA Practice Test - Set 1 🚀</div>
+            <div class="content-box">
+                <div id="start-screen">
+                    <h1>Welcome to the TKA Practice Test!</h1>
+                    <p>There are 20 questions that you must answer. Allocated time is <b>40 minutes</b>. Read the text carefully before clicking on the correct answers. Good luck! 🔥</p>
+                    <button id="start-btn" class="btn">Start The Quiz</button>
+                </div>
+
+                <div id="quiz-area" class="hidden">
+                    <div class="quiz-header">
+                        <h2 id="question-number">1/20</h2>
+                        <div id="timer-container">
+                            <i class="fa-solid fa-clock"></i>
+                            <span id="timer">40:00</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div id="progress-bar"></div>
+                        </div>
+                    </div>
+                    <div class="content-wrapper">
+                        <div id="passage-container"></div>
+                        <div id="question-container">
+                            <p id="question-text"></p>
+                            <div id="options-container"></div>
+                        </div>
+                    </div>
+                    <div class="navigation">
+                        <button id="prev-btn" class="btn">
+                            <i class="fa-solid fa-chevron-left"></i>
+                            Previous
+                        </button>
+                        <button id="next-btn" class="btn">
+                            Next
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="results-screen" class="hidden">
+                    <h2 id="score"></h2>
+                    <p id="score-text"></p>
+                    <button id="review-quiz-btn" class="btn">Check Your Answers</button>
+                </div>
+
+                <div id="review-area" class="hidden">
+                    <div class="review-header">
+                        <h2 id="review-number">Explanation 1/20</h2>
+                    </div>
+                    <div class="content-wrapper">
+                        <div id="review-passage-container"></div>
+                        <div id="review-details-container"></div>
+                    </div>
+                    <div class="navigation">
+                        <button id="review-prev-btn" class="btn">
+                            <i class="fa-solid fa-chevron-left"></i>
+                            Previous
+                        </button>
+                        <button id="back-to-score-btn" class="btn">Back to Score</button>
+                        <button id="review-next-btn" class="btn">
+                            Next
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <footer>© SMAIT Ittihadul Muwahidin 2025.</footer>
+    </div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- (START) Teks Bacaan ---
+    const passageMalinKundang = `<h4>Malin Kundang</h4>
+Malin Kundang was a boy who lived in a small coastal village in West Sumatra. He and his mother were very poor. They only had a small hut to live in, and his mother worked hard every day just to get food. Malin was a smart and healthy young man, but he was not happy with his life. He dreamed of being rich and seeing the world.<br><br>
+One day, a huge merchant ship docked in their port. Malin saw his chance. He begged the ship’s captain to take him on as a crew member. His mother was very sad because she didn't want him to leave, but Malin promised her he would return one day as a wealthy and successful man. With a heavy heart, she finally agreed and let her only son go to sea.<br><br>
+Malin worked extremely hard on the ship. He was clever and learned quickly. Years passed, and Malin became a very wealthy merchant himself. He owned not just one ship, but a fleet, and he married a beautiful woman who was also rich. He had achieved everything he dreamed of.<br><br>
+During a voyage, Malin’s grand ship stopped at his old home port. The villagers recognized his impressive vessel and rushed to tell his elderly mother the amazing news. Overjoyed, the old woman hurried to the shore. She ran to her son and hugged him tight, calling his name and crying with happiness. But Malin, standing next to his beautiful wife, felt shame. He was now an arrogant man and could not accept that this poor, old woman in simple clothes was his mother. He shouted at her and told her to go away, claiming he did not know any beggar.<br><br>
+Heartbroken and furious, the mother looked up at the sky and prayed for justice. Instantly, the weather changed. A massive storm hit the shore, and lightning struck Malin’s ship. As punishment for his cruelty and disrespect, Malin Kundang and his ship were turned into cold, solid stone.`;
+    
+    const passageLombok = `<h4>Lombok: A Complete Indonesian Getaway</h4>
+Lombok is a truly beautiful island in Indonesia, located very close to the famous island of Bali. Many travelers choose Lombok because it offers everything a person could want for a vacation: high mountains, clear waters, and quiet small islands. It is a perfect choice because it is often less crowded than its neighbor, which helps visitors feel a strong sense of peaceful escape from the busy city life. Lombok is ready to welcome people with different interests, from those who love challenging outdoor activities to those who simply want to relax. When planning a trip, visitors will find that the island’s attractions are wide-ranging.<br><br>
+For people who enjoy a great adventure and love nature, the biggest landmark is waiting: Mount Rinjani. This is a massive volcano and the second-highest mountain in Indonesia. Climbing Mount Rinjani is a very popular but demanding activity; many visitors like to trek (hike) for two or three days to reach the peak. The reward is a breathtaking view, including a beautiful lake that sits inside the volcano’s huge crater. This challenge is a very famous nature experience in Southeast Asia.<br><br>
+However, not every part of Lombok involves difficult climbing. If relaxing is your goal, the Gili Islands are the ideal place. These are three small, famous spots—Gili Trawangan, Gili Meno, and Gili Air—located just off Lombok's western coast. Here, the water is clear and warm, perfect for swimming and snorkeling. It is easy to see many sea creatures, including friendly turtles. The atmosphere is very calm because there are no cars or motorbikes on these islands; people only use bicycles or small horse carts, making the air clean and the environment quiet.<br><br>
+To complete the journey, Lombok also offers a rich cultural experience. Visitors can go inland to places like the Sade Village, which is home to the Sasak people. This is a chance to learn about the local life. The houses here are built in a traditional style, using natural materials such as straw, mud, and bamboo. People can watch how the Sasak women make intricate woven fabrics (tenun). Seeing their unique way of life and hearing their history gives travelers a deeper understanding of Indonesia, far beyond just beaches and mountains. Lombok truly is a wonderful and complete place to visit.`;
+
+    const passage10to14_Electricity = `<img src="https://i.imgur.com/lk2xzAl.png" alt="How Students Can Save Electricity Infographic">`;
+
+    const passage15to17_Debate = `<h4>Provincial Debate Championship</h4>The provincial level English debate competition was the most challenging experience for me. As a focused and ambitious student, I believed preparation was key, even though I often felt nervous under pressure. To master the material, I spent hours after school, reading news about global politics and economics. I also made sure to write down the opposing team’s arguments and look for their weak points.<br><br>On the competition day, I felt very nervous, but I tried hard to look brave. My team managed to pass the elimination rounds with strong arguments about renewable energy. In the final round, our opponents were tough. I had to deliver the closing argument, and my hands were shaking.<br><br>Luckily, I remembered everything I had practiced. I spoke loudly and logically, attacking the opponent’s points with the data I had collected. When my team's name was announced as the winner, my friends and I immediately shouted with joy! All my hard work had paid off.<br><br>After this victory, I knew the journey was not over. My next goal is the national level. I plan to take a rhetoric course to improve my delivery, and I will also start looking for a more experienced mentor. I believe that with stronger ambition and tougher preparation, I can bring home the national trophy.`;
+    
+    // Teks baru untuk soal 18-20
+    const passage18to20_Vaccination = `<h4>The Necessity of Vaccination for Students</h4>It is undeniable that modern education requires students to attend class and gather in large groups every day. Because of this necessary close contact, the importance of receiving vaccines against dangerous viruses cannot be <b>overstated</b>. Vaccines are not just about protecting the individual student; they are a critical tool for maintaining the health and safety of the entire school environment. There are two main strong reasons why vaccination is essential.<br><br>Firstly, vaccines provide a <b>shield of defense</b> for the student’s own body. For example, vaccines like the MMR shot protect against highly contagious diseases such as measles and mumps. These diseases can cause serious problems for young people, including hearing loss, pneumonia, and, in severe cases, brain damage. A simple injection keeps the student healthy, allowing them to focus on learning rather than dealing with sickness.<br><br>Secondly, and perhaps more importantly in a school setting, vaccines create <b>herd immunity</b>. This means that when a high percentage of students are vaccinated, the virus finds it difficult to spread. This protection is vital for students who are unable to receive vaccines themselves due to allergies or serious health conditions. By being vaccinated, a student is not only being responsible for their own health but also showing <b>responsibility</b> towards their vulnerable friends and classmates. If many students skip their vaccines, the whole school community becomes a high-risk area for outbreaks.<br><br>In conclusion, receiving necessary vaccines is a <b>non-negotiable</b> requirement for every student. It is a fundamental act of public health. By taking this simple step, students ensure their own well-being, protect their school friends, and help keep the educational system running smoothly without the constant threat of dangerous viral outbreaks.`;
+    // --- (END) Teks Bacaan ---
+
+
+    const questions = [
+        // --- (START) Soal 1-9 (Malin Kundang & Lombok) ---
+        {
+            passage: passageMalinKundang,
+            question: "Decide if each trait shows a Similarity or a Difference between Malin Kundang and his Mother.",
+            type: "matching_table",
+            columns: ["Traits", "Similarity (Persamaan)", "Difference (Perbedaan)"],
+            items: {
+                "A. Both are willing to sacrifice for a better future.": ["Similarity (Persamaan)", "Difference (Perbedaan)"],
+                "B. Both have strong feelings of pride and stubbornness.": ["Similarity (Persamaan)", "Difference (Perbedaan)"],
+                "C. Both show strong loyalty to their family or new life.": ["Similarity (Persamaan)", "Difference (Perbedaan)"]
+            },
+            answer: {
+                "A. Both are willing to sacrifice for a better future.": "Similarity (Persamaan)",
+                "B. Both have strong feelings of pride and stubbornness.": "Difference (Perbedaan)",
+                "C. Both show strong loyalty to their family or new life.": "Difference (Perbedaan)"
+            },
+            explanation: "A adalah Similarity (Ibu rela Malin merantau demi masa depan, Malin rela berjuang di laut demi masa depan). B adalah Difference (Malin sombong/keras kepala karena kekayaan, Ibu keras kepala karena teguh pada kebenaran dan cintanya). C adalah Difference (Ibu loyal pada keluarga, Malin loyal pada status sosial/istrinya yang baru)."
+        },
+        {
+            passage: passageMalinKundang,
+            question: "What is the best word to describe the mother's feelings when she first sees Malin Kundang's ship returning to the village?",
+            type: "single",
+            options: [
+                "Fear.",
+                "Disgust.",
+                "Anger.",
+                "Overjoyed.",
+                "Suspicion."
+            ],
+            answer: "Overjoyed.",
+            explanation: "Jawaban yang benar adalah D. Teks bacaan (teks bacaan.txt) menyatakan 'Overjoyed, the old woman hurried to the shore' (Dengan perasaan sangat gembira, wanita tua itu bergegas ke pantai) saat melihat kapal anaknya."
+        },
+        {
+            passage: passageMalinKundang,
+            question: "Read the following statements. Which THREE statements correctly describe the factors that contributed to Malin Kundang's downfall?",
+            type: "multiple",
+            options: [
+                "He prioritized the shame of being seen with a poor mother over genuine family bonds.",
+                "He openly disrespected and shouted at his mother on the shore.",
+                "He did not achieve the financial success he had originally promised his mother.",
+                "He broke the promise to return as a good and grateful son.",
+                "He allowed his new wealth to corrupt his fundamental moral character."
+            ],
+            answer: ["He prioritized the shame of being seen with a poor mother over genuine family bonds.", "He openly disrespected and shouted at his mother on the shore.", "He allowed his new wealth to corrupt his fundamental moral character."],
+            explanation: "Jawaban yang benar adalah A, B, dan E. Teks menyatakan dia merasa 'shame' (malu) (A), 'shouted at her' (berteriak padanya) (B), dan menjadi 'arrogant' (sombong) (E). Opsi C salah karena ia 'became a very wealthy merchant' (menjadi pedagang yang sangat kaya)."
+        },
+        {
+            passage: passageMalinKundang,
+            question: "The transformation of Malin Kundang into stone primarily symbolizes:",
+            type: "single",
+            options: [
+                "The power of nature over human ambition.",
+                "A grave warning against traveling far away from home.",
+                "The ultimate punishment for having a 'hardened heart' and showing extreme disrespect.",
+                "The physical impossibility of escaping one's past poverty.",
+                "The mother's sadness being turned into a permanent statue of sorrow."
+            ],
+            answer: "The ultimate punishment for having a 'hardened heart' and showing extreme disrespect.",
+            explanation: "Jawaban yang benar adalah C. Transformasi menjadi batu (stone) adalah hukuman atas 'cruelty and disrespect' (kekejaman dan rasa tidak hormat). Ini secara simbolis mewakili 'hardened heart' (hati yang mengeras) atau sifat sombong dan kaku."
+        },
+        {
+            passage: passageMalinKundang,
+            question: "Which TWO of the following options are true comparisons between Malin Kundang before he left and Malin Kundang when he returned?",
+            type: "multiple",
+            options: [
+                "Before he left, he was poor, but when he returned, he was still kind to others.",
+                "Before he left, he was ambitious, and when he returned, his ambition was replaced by indifference.",
+                "Before he left, he valued emotional connection with his mother, but when he returned, he valued social status more.",
+                "Before he left, he was a son with hope, and when he returned, he was a merchant full of arrogance.",
+                "Before he left, he worked hard, but when he returned, he relied only on his wife's wealth."
+            ],
+            answer: ["Before he left, he valued emotional connection with his mother, but when he returned, he valued social status more.", "Before he left, he was a son with hope, and when he returned, he was a merchant full of arrogance."],
+            explanation: "Jawaban yang benar adalah C dan D. Sebelum pergi, dia berjanji pada ibunya (menghargai koneksi). Saat kembali, dia merasa 'shame' (malu) karena status sosial (C). Dia pergi dengan 'dreamed of being rich' (harapan), dan kembali sebagai 'arrogant man' (pria sombong) (D)."
+        },
+        {
+            passage: passageLombok,
+            question: "Decide which Experience Type best matches each attraction mentioned in the text.",
+            type: "matching_table",
+            columns: ["Attraction", "Relaxing", "Adventure/Exhilarating", "Cultural"],
+            items: {
+                "A. Hiking to the peak of Mount Rinjani.": ["Relaxing", "Adventure/Exhilarating", "Cultural"],
+                "B. Snorkeling and seeing turtles on the Gili Islands.": ["Relaxing", "Adventure/Exhilarating", "Cultural"],
+                "C. Observing the traditional house style in Sade Village.": ["Relaxing", "Adventure/Exhilarating", "Cultural"]
+            },
+            answer: {
+                "A. Hiking to the peak of Mount Rinjani.": "Adventure/Exhilarating",
+                "B. Snorkeling and seeing turtles on the Gili Islands.": "Relaxing",
+                "C. Observing the traditional house style in Sade Village.": "Cultural"
+            },
+            explanation: "A: Hiking Rinjani adalah 'Adventure' (Teks menyebutnya 'demanding activity' dan 'challenge'). B: Snorkeling di Gili adalah 'Relaxing' (Teks menyebut Gili 'ideal' untuk 'relaxing' dan 'calm atmosphere'). C: Mengamati rumah di Desa Sade adalah 'Cultural' (Teks menyebut ini 'cultural experience' untuk 'learn about the local life')."
+        },
+        {
+            passage: passageLombok,
+            question: "According to the text, what is the MAIN REASON why Lombok is a 'perfect place for a vacation' compared to its neighbor, Bali?",
+            type: "single",
+            options: [
+                "It is easier to see turtles there.",
+                "It has the second-highest mountain in Indonesia.",
+                "It offers a rich cultural experience.",
+                "It is usually less crowded than Bali.",
+                "It only uses bicycles and horse carts."
+            ],
+            answer: "It is usually less crowded than Bali.",
+            explanation: "Jawaban yang benar adalah D. Teks bacaan (teks bacaan.txt) secara eksplisit menyatakan 'It is a perfect choice because it is often less crowded than its neighbor (Bali)' (Ini adalah pilihan yang sempurna karena seringkali tidak seramai tetangganya)."
+        },
+        {
+            passage: passageLombok,
+            question: "Which THREE activities mentioned in the text allow tourists to experience the local, traditional culture of Lombok?",
+            type: "multiple",
+            options: [
+                "Seeing a lake inside a volcano crater.",
+                "Visiting the Sade Village.",
+                "Learning about the Sasak people.",
+                "Swimming in the clear water near the coast.",
+                "Seeing how woven fabrics (tenun) are made."
+            ],
+            answer: ["Visiting the Sade Village.", "Learning about the Sasak people.", "Seeing how woven fabrics (tenun) are made."],
+            explanation: "Jawaban yang benar adalah B, C, dan E. Teks menyebutkan 'rich cultural experience' termasuk 'Visiting the Sade Village' (B), 'learn about the local life' (mempelajari tentang orang Sasak) (C), dan 'watch how the Sasak women make intricate woven fabrics (tenun)' (E). Opsi A dan D adalah aktivitas alam/rekreasi."
+        },
+        {
+            passage: passageLombok,
+            question: "What is the unique feature of transportation on the Gili Islands that contributes to its calm atmosphere?",
+            type: "single",
+            options: [
+                "People only use small motorboats.",
+                "The islands have no roads for vehicles.",
+                "Visitors only use public buses.",
+                "There are no cars or motorbikes.",
+                "They only allow tourists to walk."
+            ],
+            answer: "There are no cars or motorbikes.",
+            explanation: "Jawaban yang benar adalah D. Teks bacaan (teks bacaan.txt) dengan jelas menyatakan 'there are no cars or motorbikes on these islands' (tidak ada mobil atau sepeda motor di pulau-pulau ini), yang berkontribusi pada 'calm atmosphere' (suasana tenang)."
+        },
+        // --- (END) Soal 1-9 ---
+
+        // --- (START) Soal 10-14 (Electricity) ---
+        {
+            passage: passage10to14_Electricity,
+            question: "Decide if each of the following actions is a recommendation for Device Usage or Appliance/Lighting based on the infographic.",
+            type: "matching_table",
+            columns: ["Action", "Device Usage (Laptop, Screen, Apps)", "Appliance/Lighting (Bulbs, AC, Fans)"],
+            items: {
+                "A. Fully charging devices and unplugging them after use.": ["Device Usage (Laptop, Screen, Apps)", "Appliance/Lighting (Bulbs, AC, Fans)"],
+                "B. Using a power strip for TV, charger, and laptop.": ["Device Usage (Laptop, Screen, Apps)", "Appliance/Lighting (Bulbs, AC, Fans)"],
+                "C. Setting your laptop to sleep after 5 minutes of inactivity.": ["Device Usage (Laptop, Screen, Apps)", "Appliance/Lighting (Bulbs, AC, Fans)"],
+                "D. Replacing old light bulbs with LED bulbs.": ["Device Usage (Laptop, Screen, Apps)", "Appliance/Lighting (Bulbs, AC, Fans)"]
+            },
+            answer: {
+                "A. Fully charging devices and unplugging them after use.": "Device Usage (Laptop, Screen, Apps)",
+                "B. Using a power strip for TV, charger, and laptop.": "Appliance/Lighting (Bulbs, AC, Fans)",
+                "C. Setting your laptop to sleep after 5 minutes of inactivity.": "Device Usage (Laptop, Screen, Apps)",
+                "D. Replacing old light bulbs with LED bulbs.": "Appliance/Lighting (Bulbs, AC, Fans)"
+            },
+            explanation: "Jawaban yang benar: A adalah Device Usage (Terkait baterai laptop/charger - Tip 2). B adalah Appliance/Lighting (Mengelola 'vampire energy' dari alat-alat colokan - Tip 1). C adalah Device Usage (Khusus laptop/screen - Tip 2). D adalah Appliance/Lighting (Spesifik bola lampu - Tip 3)."
+        },
+        {
+            passage: passage10to14_Electricity,
+            question: "What is the main benefit of replacing old incandescent bulbs with LED bulbs, according to the text?",
+            type: "single",
+            options: [
+                "They are much brighter for night study sessions.",
+                "They are cheaper to buy initially.",
+                "They are easier to install in old lamps.",
+                "They use up to 80% less energy and last much longer.",
+                "They do not generate any heat."
+            ],
+            answer: "They use up to 80% less energy and last much longer.",
+            explanation: "Jawaban yang benar adalah D. Tip 3 menyebutkan secara spesifik 'use up to 80% less energy and last 10 times longer'."
+        },
+        {
+            passage: passage10to14_Electricity,
+            question: "Which THREE actions specifically aim to eliminate 'vampire energy' or electricity waste from devices that are turned off or inactive?",
+            type: "multiple",
+            options: [
+                "Unplugging chargers, laptops, and TVs from the socket.",
+                "Closing unused apps on your laptop.",
+                "Using a power strip to switch off multiple devices at once.",
+                "Setting your laptop to battery saver mode.",
+                "Unplugging devices after they are fully charged."
+            ],
+            answer: ["Unplugging chargers, laptops, and TVs from the socket.", "Using a power strip to switch off multiple devices at once.", "Unplugging devices after they are fully charged."],
+            explanation: "Jawaban yang benar adalah A, C, dan E. 'Vampire energy' atau 'standby power' (Tip 1) dan 'overcharging wastes energy' (Tip 2) adalah fokusnya. Opsi B dan D adalah manajemen baterai saat perangkat AKTIF, bukan eliminasi standby power."
+        },
+        {
+            passage: passage10to14_Electricity,
+            question: "Which of the following household items can be used to help reduce the need for artificial lighting during the day?",
+            type: "single",
+            options: [
+                "Power strip.",
+                "Air conditioner (AC).",
+                "Mirrors.",
+                "LED bulbs.",
+                "Curtains that are kept closed."
+            ],
+            answer: "Mirrors.",
+            explanation: "Jawaban yang benar adalah C. Tip 4 menyarankan 'mirrors clean to reflect light better' (cermin bersih untuk memantulkan cahaya lebih baik)."
+        },
+        {
+            passage: passage10to14_Electricity,
+            question: "Which TWO of the following tips require a student to use a device's software settings to conserve energy?",
+            type: "multiple",
+            options: [
+                "Unplugging the TV after turning it off.",
+                "Reducing screen brightness.",
+                "Replacing old light bulbs.",
+                "Closing unused apps.",
+                "Turning off the fan when leaving the room."
+            ],
+            answer: ["Reducing screen brightness.", "Closing unused apps."],
+            explanation: "Jawaban yang benar adalah B dan D. Mengurangi brightness dan menutup apps adalah fungsi yang dilakukan melalui software/OS (Tip 2). Opsi lain melibatkan hardware atau tindakan fisik."
+        },
+        // --- (END) Soal 10-14 ---
+
+        // --- (START) Soal 15-17 (Debate) ---
+        {
+            passage: passage15to17_Debate,
+            question: "Decide if each action/desire below is related to Technical Debate Preparation (T), Mental/Emotional State (M), or Future Plans (F) mentioned by the writer.",
+            type: "matching_table",
+            columns: ["Item", "Technical Preparation (T)", "Mental/Emotional State (M)", "Future Plans (F)"],
+            items: {
+                "A. Taking a rhetoric course to improve <i>delivery</i>.": ["Technical Preparation (T)", "Mental/Emotional State (M)", "Future Plans (F)"],
+                "B. Mastering material by reading news about global politics.": ["Technical Preparation (T)", "Mental/Emotional State (M)", "Future Plans (F)"],
+                "C. Feeling nervous but trying hard to look <i>brave</i>.": ["Technical Preparation (T)", "Mental/Emotional State (M)", "Future Plans (F)"],
+                "D. Looking for a more experienced mentor.": ["Technical Preparation (T)", "Mental/Emotional State (M)", "Future Plans (F)"]
+            },
+            answer: {
+                "A. Taking a rhetoric course to improve <i>delivery</i>.": "Future Plans (F)",
+                "B. Mastering material by reading news about global politics.": "Technical Preparation (T)",
+                "C. Feeling nervous but trying hard to look <i>brave</i>.": "Mental/Emotional State (M)",
+                "D. Looking for a more experienced mentor.": "Future Plans (F)"
+            },
+            explanation: "A adalah Future Plans (F) (disebutkan 'My next goal... rhetoric course'). B adalah Technical Preparation (T) ('reading news about global politics'). C adalah Mental/Emotional State (M) ('felt very nervous, but I tried hard to look brave'). D adalah Future Plans (F) ('start looking for a more experienced mentor')."
+        },
+        {
+            passage: passage15to17_Debate,
+            question: "Based on the text, what is the writer's <b>main principle</b> when facing the competition?",
+            type: "single",
+            options: [
+                "Natural bravery.",
+                "Strong team leadership.",
+                "The opponent's speaking ability.",
+                "Thorough and focused preparation.",
+                "Experience competing at the national level."
+            ],
+            answer: "Thorough and focused preparation.",
+            explanation: "Jawaban yang benar adalah D. Penulis secara eksplisit menyatakan 'I believed preparation was key' (saya percaya persiapan adalah kunci) dan menunjukkan fokus serta ambisi dalam persiapannya."
+        },
+        {
+            passage: passage15to17_Debate,
+            question: "Which <b>TWO</b> specific actions did the writer take <b>during the preparation phase</b> to handle potential opponents?",
+            type: "multiple",
+            options: [
+                "Speaking loudly and logically in front of the judges.",
+                "Taking a rhetoric course.",
+                "Reading news about global politics and economics.",
+                "Writing down the opposing team’s arguments and looking for their weak points.",
+                "Shouting with joy when announced as the winner."
+            ],
+            answer: ["Reading news about global politics and economics.", "Writing down the opposing team’s arguments and looking for their weak points."],
+            explanation: "Jawaban yang benar adalah C dan D. Kedua aksi ini ('reading news' dan 'writing down the opposing team’s arguments') dilakukan sebelum kompetisi sebagai bagian dari penguasaan materi dan strategi."
+        },
+        // --- (END) Soal 15-17 ---
+
+        // --- (START) Soal Baru 18-20 (Vaccination) ---
+        {
+            passage: passage18to20_Vaccination,
+            question: "Decide if each statement describes an argument focusing on <b>Individual Benefit (I)</b>, <b>Social/Community Benefit (S)</b>, or <b>Viral Consequence (V)</b> mentioned in the text.",
+            type: "matching_table",
+            columns: ["Statement", "Individual Benefit (I)", "Social/Community Benefit (S)", "Viral Consequence (V)"],
+            items: {
+                "A. The vaccine helps students focus on learning, not sickness.": ["Individual Benefit (I)", "Social/Community Benefit (S)", "Viral Consequence (V)"],
+                "B. Vaccinated students reduce the risk of outbreaks for the whole school.": ["Individual Benefit (I)", "Social/Community Benefit (S)", "Viral Consequence (V)"],
+                "C. Measles and mumps can potentially cause hearing loss or brain damage.": ["Individual Benefit (I)", "Social/Community Benefit (S)", "Viral Consequence (V)"],
+                "D. Herd immunity is vital for students with serious health conditions.": ["Individual Benefit (I)", "Social/Community Benefit (S)", "Viral Consequence (V)"]
+            },
+            answer: {
+                "A. The vaccine helps students focus on learning, not sickness.": "Individual Benefit (I)",
+                "B. Vaccinated students reduce the risk of outbreaks for the whole school.": "Social/Community Benefit (S)",
+                "C. Measles and mumps can potentially cause hearing loss or brain damage.": "Viral Consequence (V)",
+                "D. Herd immunity is vital for students with serious health conditions.": "Social/Community Benefit (S)"
+            },
+            explanation: "A adalah <b>Individual Benefit (I)</b> (disebutkan 'allowing them to focus on learning'). B adalah <b>Social/Community Benefit (S)</b> (disebutkan 'difficult to spread' yang melindungi 'school community'). C adalah <b>Viral Consequence (V)</b> (konsekuensi penyakit seperti 'hearing loss' atau 'brain damage'). D adalah <b>Social/Community Benefit (S)</b> (bagian dari 'herd immunity' untuk melindungi 'vulnerable friends')."
+        },
+        {
+            passage: passage18to20_Vaccination,
+            question: "Which <b>TWO</b> severe health issues are mentioned in the text as potential consequences of contracting diseases like measles or mumps?",
+            type: "multiple",
+            options: [
+                "Losing the ability to taste food.",
+                "Losing the ability to hear (hearing loss).",
+                "Severe problems with the digestive system.",
+                "Damage to the brain (brain damage).",
+                "Becoming unable to walk."
+            ],
+            answer: ["Losing the ability to hear (hearing loss).", "Damage to the brain (brain damage)."],
+            explanation: "Jawaban yang benar adalah B dan D. Teks secara eksplisit menyebutkan bahwa penyakit ini dapat menyebabkan 'hearing loss, pneumonia, and, in severe cases, brain damage'."
+        },
+        {
+            passage: passage18to20_Vaccination,
+            question: "Which <b>TWO</b> concepts are used by the writer to emphasize the student's sense of duty towards the community?",
+            type: "multiple",
+            options: [
+                "Creating \"herd immunity.\"",
+                "Finding a simple solution for a complex problem.",
+                "Showing \"responsibility\" towards vulnerable friends.",
+                "Attending classes regularly.",
+                "Focusing on personal academic learning."
+            ],
+            answer: ["Creating \"herd immunity.\"", "Showing \"responsibility\" towards vulnerable friends."],
+            explanation: "Jawaban yang benar adalah A dan C. Kedua konsep ini ('herd immunity' dan 'responsibility') digunakan dalam argumen kedua yang berfokus pada perlindungan komunitas dan tanggung jawab sosial."
+        }
+        // --- (END) Soal Baru 18-20 ---
+    ];
+
+
+    let currentQuestionIndex = 0;
+    let currentReviewIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let timerInterval = null;
+    const totalTime = 40 * 60; // 40 minutes in seconds
+
+    // Screen elements
+    const startScreen = document.getElementById('start-screen');
+    const quizArea = document.getElementById('quiz-area');
+    const resultsScreen = document.getElementById('results-screen');
+    const reviewArea = document.getElementById('review-area');
+
+    // Quiz elements
+    const startBtn = document.getElementById('start-btn');
+    const questionNumberEl = document.getElementById('question-number');
+    const passageContainer = document.getElementById('passage-container');
+    const questionTextEl = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const timerEl = document.getElementById('timer');
+    const progressBar = document.getElementById('progress-bar');
+    
+    // Results elements
+    const scoreEl = document.getElementById('score');
+    const scoreTextEl = document.getElementById('score-text');
+    const reviewQuizBtn = document.getElementById('review-quiz-btn');
+
+    // Review elements
+    const reviewNumberEl = document.getElementById('review-number');
+    const reviewPassageContainer = document.getElementById('review-passage-container');
+    const reviewDetailsContainer = document.getElementById('review-details-container');
+    const reviewPrevBtn = document.getElementById('review-prev-btn');
+    const reviewNextBtn = document.getElementById('review-next-btn');
+    const backToScoreBtn = document.getElementById('back-to-score-btn');
+
+
+    // --- Event Listeners ---
+    startBtn.addEventListener('click', startQuiz);
+    prevBtn.addEventListener('click', prevQuestion);
+    nextBtn.addEventListener('click', handleNextClick);
+    reviewQuizBtn.addEventListener('click', showReview);
+    reviewPrevBtn.addEventListener('click', prevReview);
+    reviewNextBtn.addEventListener('click', nextReview);
+    backToScoreBtn.addEventListener('click', () => {
+        reviewArea.classList.add('hidden');
+        resultsScreen.classList.remove('hidden');
+    });
+
+    function startQuiz() {
+        startScreen.classList.add('hidden');
+        quizArea.classList.remove('hidden');
+        loadQuestion(currentQuestionIndex);
+        startTimer();
+    }
+    
+    function startTimer() {
+        let timeLeft = totalTime;
+        updateProgressBar(timeLeft);
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateProgressBar(timeLeft);
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                submitQuiz();
+            }
+        }, 1000);
+    }
+
+    function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+    }
+
+    function updateProgressBar(timeLeft) {
+        const percentage = (timeLeft / totalTime) * 100;
+        progressBar.style.width = `${percentage}%`;
+        timerEl.textContent = formatTime(timeLeft);
+        if (percentage < 25) {
+            progressBar.style.backgroundColor = 'var(--highlight-red)';
+        } else if (percentage < 50) {
+            progressBar.style.backgroundColor = 'var(--highlight-yellow)';
+        } else {
+            progressBar.style.backgroundColor = 'var(--highlight-green)';
+        }
+    }
+
+
+    function loadQuestion(index) {
+        const question = questions[index];
+        questionNumberEl.textContent = `${index + 1}/${questions.length}`;
+        passageContainer.innerHTML = question.passage;
+        questionTextEl.innerHTML = question.question;
+        optionsContainer.innerHTML = '';
+
+        if (question.type === 'single' || question.type === 'multiple') {
+            const inputType = question.type === 'single' ? 'radio' : 'checkbox';
+            question.options.forEach(optionText => {
+                const label = document.createElement('label');
+                label.className = 'option';
+                const input = document.createElement('input');
+                input.type = inputType;
+                input.name = "option";
+                input.value = optionText;
+                const text = document.createElement('span'); // Diubah jadi span
+                text.innerHTML = ` ${optionText}`; // Pakai innerHTML
+                label.appendChild(input);
+                label.appendChild(text); // Pakai text
+                optionsContainer.appendChild(label);
+            });
+        } else if (question.type === 'matching_table') {
+            const container = document.createElement('div');
+            container.className = 'matching-table-container';
+            const table = document.createElement('table');
+            table.className = 'matching-table';
+            const thead = table.createTHead();
+            const headerRow = thead.insertRow();
+            question.columns.forEach(colText => {
+                const th = document.createElement('th');
+                th.innerHTML = colText; // Pakai innerHTML
+                headerRow.appendChild(th);
+            });
+            const tbody = table.createTBody();
+            Object.keys(question.items).forEach((itemText, rowIndex) => {
+                const row = tbody.insertRow();
+                const itemCell = row.insertCell();
+                itemCell.innerHTML = itemText; // Pakai innerHTML
+                question.items[itemText].forEach(optionValue => {
+                    const cell = row.insertCell();
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = `q${index}_row${rowIndex}`;
+                    radio.value = optionValue;
+                    radio.dataset.item = itemText;
+                    cell.appendChild(radio);
+                });
+            });
+            container.appendChild(table);
+            optionsContainer.appendChild(container);
+        }
+        
+        restoreAnswer(index);
+        addOptionListeners();
+        updateNavButtons();
+    }
+    
+    function addOptionListeners() {
+        const inputs = optionsContainer.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('change', saveAnswer);
+        });
+    }
+
+    function saveAnswer() {
+        const question = questions[currentQuestionIndex];
+        if (question.type === 'single') {
+            const selected = optionsContainer.querySelector('input[name="option"]:checked');
+            userAnswers[currentQuestionIndex] = selected ? selected.value : null;
+        } else if (question.type === 'multiple') {
+            const selected = Array.from(optionsContainer.querySelectorAll('input:checked')).map(cb => cb.value);
+            userAnswers[currentQuestionIndex] = selected.length > 0 ? selected : null;
+        } else if (question.type === 'matching_table') {
+            const answers = {};
+            const checkedRadios = optionsContainer.querySelectorAll('input[type="radio"]:checked');
+            checkedRadios.forEach(radio => {
+                answers[radio.dataset.item] = radio.value;
+            });
+            // Periksa apakah semua baris telah dijawab
+            if (Object.keys(answers).length === Object.keys(question.items).length) {
+                userAnswers[currentQuestionIndex] = answers;
+            } else {
+                userAnswers[currentQuestionIndex] = null; // Belum lengkap
+            }
+        }
+    }
+    
+    function restoreAnswer(index) {
+        const answer = userAnswers[index];
+        if (answer === null) return;
+        const question = questions[index];
+        if (question.type === 'single') {
+            const input = optionsContainer.querySelector(`input[value="${CSS.escape(answer)}"]`);
+            if (input) input.checked = true;
+        } else if (question.type === 'multiple') {
+            answer.forEach(val => {
+                const input = optionsContainer.querySelector(`input[value="${CSS.escape(val)}"]`);
+                if (input) input.checked = true;
+            });
+        } else if (question.type === 'matching_table') {
+            Object.keys(answer).forEach(itemText => {
+                const value = answer[itemText];
+                const radio = optionsContainer.querySelector(`input[data-item="${CSS.escape(itemText)}"][value="${CSS.escape(value)}"]`);
+                if (radio) radio.checked = true;
+            });
+        }
+    }
+
+    function updateNavButtons() {
+        prevBtn.disabled = currentQuestionIndex === 0;
+        nextBtn.innerHTML = (currentQuestionIndex === questions.length - 1) 
+            ? `Submit <i class="fa-solid fa-paper-plane"></i>` 
+            : `Next <i class="fa-solid fa-chevron-right"></i>`;
+    }
+
+    function handleNextClick() {
+        if (currentQuestionIndex < questions.length - 1) {
+            nextQuestion();
+        } else {
+            submitQuiz();
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        loadQuestion(currentQuestionIndex);
+    }
+
+    function prevQuestion() {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            loadQuestion(currentQuestionIndex);
+        }
+    }
+
+    function submitQuiz() {
+        clearInterval(timerInterval);
+        quizArea.classList.add('hidden');
+        resultsScreen.classList.remove('hidden');
+        calculateAndShowScore();
+    }
+    
+    function calculateAndShowScore() {
+        let score = 0;
+        questions.forEach((q, index) => {
+            if (isAnswerCorrect(q, userAnswers[index])) {
+                score++;
+            }
+        });
+
+        scoreEl.textContent = `${score} / ${questions.length}`;
+        let scoreMessage = "";
+        if (score > (questions.length * 0.75)) { 
+            scoreMessage = "Awesome! High score obtained! 🏆";
+        } else if (score > (questions.length * 0.5)) {
+            scoreMessage = "Not bad! Better than average! 👍";
+        } else {
+            scoreMessage = "Keep trying! You're almost there! 💪";
+        }
+        scoreTextEl.textContent = scoreMessage;
+    }
+
+    function isAnswerCorrect(question, userAnswer) {
+        if (!userAnswer) return false;
+        
+        // Fungsi helper untuk membersihkan string dari tag HTML dan citation
+        function cleanString(html) {
+             if (typeof html !== 'string') return html;
+             // Hapus citation --> FIX INI YANG BENER
+             let clean = html.replace(/ \/g, ''); 
+             // Hapus HTML
+             let doc = new DOMParser().parseFromString(clean, 'text/html');
+             return (doc.body.textContent || "").trim();
+        }
+        
+        // Fungsi helper untuk membersihkan array
+        function cleanArray(arr) {
+            return arr.map(item => cleanString(item));
+        }
+
+        if (question.type === 'single') {
+            return cleanString(userAnswer) === cleanString(question.answer);
+        } 
+        else if (question.type === 'multiple') {
+            if (!Array.isArray(userAnswer)) return false;
+            
+            const cleanUserAnswer = cleanArray(userAnswer).sort();
+            const cleanCorrectAnswer = cleanArray(question.answer).sort();
+            
+            return cleanCorrectAnswer.length === cleanUserAnswer.length && 
+                   cleanCorrectAnswer.every((val, index) => val === cleanUserAnswer[index]);
+        } 
+        else if (question.type === 'matching_table') {
+            if (typeof userAnswer !== 'object' || userAnswer === null) return false;
+            
+            // Pastikan jumlah jawaban sesuai
+            if (Object.keys(userAnswer).length !== Object.keys(question.answer).length) return false;
+
+            const cleanUserAnswer = {};
+            for(const key in userAnswer) {
+                cleanUserAnswer[cleanString(key)] = cleanString(userAnswer[key]);
+            }
+            
+            const cleanCorrectAnswer = {};
+             for(const key in question.answer) {
+                cleanCorrectAnswer[cleanString(key)] = cleanString(question.answer[key]);
+            }
+            
+            const correctKeys = Object.keys(cleanCorrectAnswer).sort();
+            const userKeys = Object.keys(cleanUserAnswer).sort();
+            
+            if (correctKeys.length !== userKeys.length || !correctKeys.every((val, index) => val === userKeys[index])) {
+                return false;
+            }
+            
+            return correctKeys.every(key => cleanCorrectAnswer[key] === cleanUserAnswer[key]);
+        }
+        return false;
+    }
+    
+    // --- Review Logic ---
+    function showReview() {
+        resultsScreen.classList.add('hidden');
+        reviewArea.classList.remove('hidden');
+        currentReviewIndex = 0;
+        loadReview(currentReviewIndex);
+    }
+
+    function loadReview(index) {
+        const question = questions[index];
+        const userAnswer = userAnswers[index];
+        const isCorrect = isAnswerCorrect(question, userAnswer);
+
+        reviewNumberEl.textContent = `Pembahasan ${index + 1}/${questions.length}`;
+        reviewPassageContainer.innerHTML = question.passage;
+        
+        const formattedUserAnswer = formatAnswerForReview(userAnswer, question.type);
+        const formattedCorrectAnswer = formatAnswerForReview(question.answer, question.type);
+
+        reviewDetailsContainer.innerHTML = `
+            <div class="review-item ${isCorrect ? 'correct' : 'incorrect'}">
+                <h4>${question.question}</h4>
+                <div class="review-answer">Your Answer: <span>${formattedUserAnswer}</span></div>
+                <div class="review-answer">Answer Key: <span>${formattedCorrectAnswer}</span></div>
+                <div class="review-explanation"><b>Explanation:</b> ${question.explanation}</div>
+            </div>
+        `;
+        updateReviewNavButtons();
+    }
+
+    function updateReviewNavButtons() {
+        reviewPrevBtn.disabled = currentReviewIndex === 0;
+        reviewNextBtn.disabled = currentReviewIndex === questions.length - 1;
+    }
+    
+    function nextReview() {
+        if (currentReviewIndex < questions.length - 1) {
+            currentReviewIndex++;
+            loadReview(currentReviewIndex);
+        }
+    }
+
+    function prevReview() {
+        if (currentReviewIndex > 0) {
+            currentReviewIndex--;
+            loadReview(currentReviewIndex);
+        }
+    }
+    
+    function formatAnswerForReview(answer, type) {
+        if (answer === null || answer === "" || (Array.isArray(answer) && answer.length === 0) || (typeof answer === 'object' && !Array.isArray(answer) && Object.keys(answer).length === 0) ) {
+            return "<i>(Tidak dijawab)</i>";
+        }
+        
+        // Fungsi helper untuk membersihkan string dari tag HTML
+        function stripHtml(html) {
+             if (typeof html !== 'string') return html;
+             let doc = new DOMParser().parseFromString(html, 'text/html');
+             return (doc.body.textContent || "").trim();
+        }
+
+        if (type === 'multiple') {
+            return `<ul>${answer.map(a => `<li>${stripHtml(a)}</li>`).join('')}</ul>`;
+        } else if (type === 'matching_table') {
+            return `<ul style="list-style-type: none; padding-left: 0;">${Object.keys(answer).map(key => {
+                let cleanKey = stripHtml(key).replace(/^(A|B|C|D)\.\s*/, '').trim();
+                return `<li><b>${cleanKey}</b> &rarr; ${stripHtml(answer[key])}</li>`
+            }).join('')}</ul>`;
+        }
+        return stripHtml(answer);
+    }
+
+});
+</script>
+
+</body>
+</html>
